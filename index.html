@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>O'quv Markazi Tizimi - Ziyo Ilim Star</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body { font-family: 'Inter', system-ui, sans-serif; background: #f8fafc; }
+        .sidebar { transition: transform 0.4s ease; }
+        .sidebar-link:hover { background-color: #1e293b; transform: translateX(4px); }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 10px 20px -5px rgba(0,0,0,0.1); }
+        .modal { animation: modalFade 0.3s ease-out; }
+        @keyframes modalFade { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        .table-container { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .action-btn { width: 36px; height: 36px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; transition: all 0.2s; }
+        @media (max-width: 1024px) { aside { transform: translateX(-100%); } aside.open { transform: translateX(0); } }
+        #login-page { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    </style>
+</head>
+<body class="min-h-screen">
+
+<!-- LOGIN PAGE -->
+<div id="login-page" class="fixed inset-0 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md mx-4">
+        <div class="text-center mb-8">
+            <div class="w-16 h-16 bg-blue-600 rounded-xl flex items-center justify-center mx-auto mb-4">
+                <i class="fa-solid fa-graduation-cap text-3xl text-white"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-800">O'quv Markazi Tizimi</h1>
+            <p class="text-gray-500 mt-1">Kirish uchun ma'lumotlarni kiriting</p>
+        </div>
+
+        <form id="login-form" class="space-y-5">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Login (username)</label>
+                <input id="username" type="text" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none" placeholder="sardor1122" required />
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1.5">Parol</label>
+                <input id="password" type="password" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-blue-400 outline-none" placeholder="••••••••" required />
+            </div>
+            <button type="submit" class="w-full py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition font-medium shadow-md">
+                Kirish
+            </button>
+        </form>
+    </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" class="hidden flex h-screen overflow-hidden">
+
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="sidebar w-72 bg-slate-900 text-white flex flex-col fixed lg:static h-full z-40 lg:translate-x-0">
+        <div class="p-6 border-b border-slate-800 flex items-center gap-3">
+            <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center shadow-sm">
+                <i class="fa-solid fa-graduation-cap text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">Ziyo Ilim Star</h1>
+                <p class="text-slate-400 text-xs">Andijon Asaka • 2026</p>
+            </div>
+        </div>
+
+        <div class="flex-1 p-4 space-y-1.5">
+            <div onclick="showSection('students')" class="sidebar-link cursor-pointer flex items-center gap-3 px-5 py-3.5 rounded-lg font-medium" id="menu-students">
+                <i class="fa-solid fa-user-graduate w-5"></i> <span>O'quvchilar</span>
+            </div>
+            <div onclick="showSection('employees')" class="sidebar-link cursor-pointer flex items-center gap-3 px-5 py-3.5 rounded-lg font-medium" id="menu-employees">
+                <i class="fa-solid fa-users w-5"></i> <span>Xodimlar</span>
+            </div>
+        </div>
+
+        <div class="p-5 border-t border-slate-800 text-sm text-slate-400">
+            Ziyo Ilim Star • Admin
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-1 flex flex-col min-w-0 bg-gray-50/40">
+        <header class="bg-white shadow-sm h-16 flex items-center px-5 lg:px-8 justify-between">
+            <div class="flex items-center gap-4">
+                <button onclick="toggleSidebar()" class="lg:hidden text-2xl text-slate-600 p-2">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+                <h2 id="page-title" class="text-xl lg:text-2xl font-semibold text-gray-800">O'quvchilar bo'limi</h2>
+            </div>
+
+            <div class="flex items-center gap-5">
+                <div class="relative hidden md:block">
+                    <input id="search-input" onkeyup="filterTable()" class="w-64 pl-10 pr-4 py-2 bg-gray-100 rounded-full text-sm border border-gray-200 focus:border-blue-400 focus:ring-1 focus:ring-blue-300 outline-none transition" placeholder="Qidirish..." />
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                </div>
+                <div class="flex items-center gap-3">
+                    <div class="hidden md:block text-right">
+                        <div class="text-sm font-medium">Sardorbek</div>
+                        <div class="text-xs text-emerald-600">Dasturi Taminotchi</div>
+                    </div>
+                    <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-sm">S</div>
+                </div>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-auto p-5 lg:p-8">
+
+            <!-- STUDENTS SECTION -->
+            <div id="students-section">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-8">
+                    <div onclick="filterByStatus('paid')" class="card bg-white rounded-xl p-6 shadow-sm cursor-pointer border border-emerald-100 hover:border-emerald-300 transition">
+                        <p class="text-emerald-600 text-sm font-medium uppercase">To'lov qilgan</p>
+                        <p id="paid-count" class="text-4xl font-bold mt-2">0</p>
+                        <p id="paid-percent" class="text-sm text-emerald-600 mt-1">—</p>
+                    </div>
+                    <div onclick="filterByStatus('unpaid')" class="card bg-white rounded-xl p-6 shadow-sm cursor-pointer border border-rose-100 hover:border-rose-300 transition">
+                        <p class="text-rose-600 text-sm font-medium uppercase">To'lov qilmagan</p>
+                        <p id="unpaid-count" class="text-4xl font-bold mt-2">0</p>
+                        <p id="unpaid-percent" class="text-sm text-rose-600 mt-1">—</p>
+                    </div>
+                    <div class="card bg-white rounded-xl p-6 shadow-sm border border-blue-100">
+                        <p class="text-blue-600 text-sm font-medium uppercase">Umumiy summa</p>
+                        <p id="total-sum" class="text-4xl font-bold mt-2">0</p>
+                        <p class="text-sm text-gray-500 mt-1">so'm</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <span id="total-students" class="text-3xl font-bold">0</span>
+                        <span class="text-gray-600">ta o'quvchi</span>
+                    </div>
+                    <button onclick="showAddModal('student')" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl flex items-center gap-2 shadow-md transition">
+                        <i class="fa-solid fa-plus"></i> Yangi o'quvchi
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                    <div class="table-container">
+                        <table class="w-full text-sm text-gray-700">
+                            <thead class="bg-gray-50 border-b">
+                                <tr>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Ism</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Familiya</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Telefon</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Kurs</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">O'qituvchi</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">To'lov</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Summa</th>
+                                    <th class="px-6 py-4 text-right font-semibold text-gray-600">Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="students-tbody" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMPLOYEES SECTION -->
+            <div id="employees-section" class="hidden">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+                    <div class="flex items-center gap-3">
+                        <span id="total-employees" class="text-3xl font-bold">0</span>
+                        <span class="text-gray-600">ta xodim</span>
+                    </div>
+                    <button onclick="showAddModal('employee')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl flex items-center gap-2 shadow-md transition">
+                        <i class="fa-solid fa-plus"></i> Yangi xodim
+                    </button>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm overflow-hidden border border-gray-200">
+                    <div class="table-container">
+                        <table class="w-full text-sm text-gray-700">
+                            <thead class="bg-gray-50 border-b">
+                                <tr>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Ism</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Familiya</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Telefon</th>
+                                    <th class="px-6 py-4 text-left font-semibold text-gray-600">Lavozim</th>
+                                    <th class="px-6 py-4 text-right font-semibold text-gray-600">Amallar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-tbody" class="divide-y"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- ADD/EDIT MODAL -->
+<div id="add-modal" class="hidden fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl w-full max-w-lg mx-auto shadow-2xl overflow-hidden">
+        <div class="px-6 py-5 border-b flex items-center justify-between bg-gray-50">
+            <h3 id="modal-title" class="text-xl font-semibold text-gray-800">Yangi ma'lumot</h3>
+            <button onclick="closeModal()" class="text-3xl text-gray-400 hover:text-gray-600">×</button>
+        </div>
+
+        <div id="modal-body" class="p-6 space-y-5"></div>
+
+        <div class="px-6 py-5 border-t bg-gray-50 flex gap-4">
+            <button onclick="closeModal()" class="flex-1 py-3 bg-white border border-gray-300 rounded-xl text-gray-700 hover:bg-gray-100 transition">Bekor</button>
+            <button onclick="saveItem()" id="save-btn" class="flex-1 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 transition shadow-md">Saqlash</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// =============================================
+// CONFIG - Telegram
+// =============================================
+const TELEGRAM_BOT_TOKEN = '8739451572:AAGXBd-hd4UQBGYBx-yikGRHFFmhcJMdTd0';
+const TELEGRAM_CHAT_ID   = '-1003895874309';  // Siz bergan ID – agar ishlamasa tekshiring!
+
+async function sendTelegramMessage(text) {
+    const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+    
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: text,
+                parse_mode: 'HTML'
+            })
+        });
+        
+        const data = await response.json();
+        if (!data.ok) {
+            console.error('Telegram xatosi:', data.description);
+        }
+    } catch (err) {
+        console.error('Telegram yuborishda xato:', err);
+    }
+}
+
+// =============================================
+// DATA
+// =============================================
+let students  = JSON.parse(localStorage.getItem('studentsData'))  || [];
+let employees = JSON.parse(localStorage.getItem('employeesData')) || [];
+let currentType = null;
+let editId = null;
+let currentFilter = null;
+
+// =============================================
+// LOGIN
+// =============================================
+document.getElementById('login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value.trim();
+
+    if (user === 'sardor1122' && pass === '1218') {
+        document.getElementById('login-page').classList.add('hidden');
+        document.getElementById('main-app').classList.remove('hidden');
+        renderAll();
+    } else {
+        alert('Login yoki parol noto\'g\'ri!');
+    }
+});
+
+// =============================================
+// RENDER & STATS
+// =============================================
+function renderStudents(data = students) {
+    const tbody = document.getElementById('students-tbody');
+    tbody.innerHTML = data.length === 0 ? `<tr><td colspan="8" class="py-12 text-center text-gray-500">Hozircha o'quvchi yo'q</td></tr>` : '';
+
+    data.forEach(s => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50';
+        tr.innerHTML = `
+            <td class="px-6 py-4 font-medium">${s.ism}</td>
+            <td class="px-6 py-4">${s.familiya}</td>
+            <td class="px-6 py-4 whitespace-nowrap">${s.tel}</td>
+            <td class="px-6 py-4">${s.kurs}</td>
+            <td class="px-6 py-4">${s.teacher || '—'}</td>
+            <td class="px-6 py-4">
+                <span class="px-3 py-1 text-xs font-medium rounded-full ${s.tolov_turi === 'To\'lanmagan' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                    ${s.tolov_turi}
+                </span>
+            </td>
+            <td class="px-6 py-4 font-medium">${s.summa > 0 ? s.summa.toLocaleString('uz-UZ') : '—'}</td>
+            <td class="px-6 py-4 text-right space-x-2">
+                <button onclick="editItem('student', ${s.id})" class="action-btn bg-blue-50 hover:bg-blue-100 text-blue-600"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="deleteItem('student', ${s.id})" class="action-btn bg-rose-50 hover:bg-rose-100 text-rose-600"><i class="fa-solid fa-trash"></i></button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+    updateStudentStats();
+    localStorage.setItem('studentsData', JSON.stringify(students));
+}
+
+function renderEmployees(data = employees) {
+    const tbody = document.getElementById('employees-tbody');
+    tbody.innerHTML = data.length === 0 ? `<tr><td colspan="5" class="py-12 text-center text-gray-500">Hozircha xodim yo'q</td></tr>` : '';
+
+    data.forEach(e => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-gray-50';
+        tr.innerHTML = `
+            <td class="px-6 py-4 font-medium">${e.ism}</td>
+            <td class="px-6 py-4">${e.familiya}</td>
+            <td class="px-6 py-4 whitespace-nowrap">${e.tel}</td>
+            <td class="px-6 py-4">${e.lavozim}</td>
+            <td class="px-6 py-4 text-right space-x-2">
+                <button onclick="editItem('employee', ${e.id})" class="action-btn bg-blue-50 hover:bg-blue-100 text-blue-600"><i class="fa-solid fa-pen"></i></button>
+                <button onclick="deleteItem('employee', ${e.id})" class="action-btn bg-rose-50 hover:bg-rose-100 text-rose-600"><i class="fa-solid fa-trash"></i></button>
+            </td>
+        `;
+        tbody.appendChild(tr);
+    });
+    document.getElementById('total-employees').textContent = employees.length;
+    localStorage.setItem('employeesData', JSON.stringify(employees));
+}
+
+function renderAll() {
+    renderStudents();
+    renderEmployees();
+}
+
+function updateStudentStats() {
+    const paid   = students.filter(s => s.tolov_turi !== "To'lanmagan");
+    const unpaid = students.filter(s => s.tolov_turi === "To'lanmagan");
+    const total  = students.length;
+    const sum    = paid.reduce((a, s) => a + (s.summa||0), 0);
+
+    document.getElementById('total-students').textContent = total;
+    document.getElementById('paid-count').textContent     = paid.length;
+    document.getElementById('unpaid-count').textContent   = unpaid.length;
+    document.getElementById('total-sum').textContent      = sum.toLocaleString('uz-UZ');
+
+    const p = total ? Math.round(paid.length / total * 100) : 0;
+    const u = total ? Math.round(unpaid.length / total * 100) : 0;
+    document.getElementById('paid-percent').textContent = p + '%';
+    document.getElementById('unpaid-percent').textContent = u + '%';
+}
+
+function filterTable() {
+    const q = (document.getElementById('search-input')?.value || '').toLowerCase().trim();
+    const data = currentType === 'students' ? students : employees;
+
+    const filtered = data.filter(item => {
+        const name = (item.ism + ' ' + item.familiya).toLowerCase();
+        return name.includes(q) || item.tel.includes(q);
+    });
+
+    if (currentType === 'students') renderStudents(filtered);
+    else renderEmployees(filtered);
+}
+
+function filterByStatus(status) {
+    currentFilter = status;
+    let filtered = students;
+    if (status === 'paid')   filtered = students.filter(s => s.tolov_turi !== "To'lanmagan");
+    if (status === 'unpaid') filtered = students.filter(s => s.tolov_turi === "To'lanmagan");
+    renderStudents(filtered);
+}
+
+// =============================================
+// MODAL & CRUD + TELEGRAM NOTIFICATIONS
+// =============================================
+function showAddModal(type) {
+    currentType = type;
+    editId = null;
+    document.getElementById('modal-title').textContent = type === 'student' ? "Yangi o'quvchi" : "Yangi xodim";
+    document.getElementById('save-btn').textContent = "Saqlash";
+
+    let html = type === 'student' ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div><label class="block text-sm font-medium mb-1.5">Ism *</label><input id="m-ism" type="text" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+            <div><label class="block text-sm font-medium mb-1.5">Familiya *</label><input id="m-fam" type="text" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+        </div>
+        <div><label class="block text-sm font-medium mb-1.5">Telefon *</label><input id="m-tel" type="tel" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-medium mb-1.5">Kurs</label>
+                <select id="m-kurs" class="w-full px-4 py-2.5 border rounded-lg">
+                    <option>Matematika</option><option>Fizika</option><option>Ingliz tili</option><option>Kores tili</option><option>Rus tili</option><option>Arab tili</option><option>Kompuyter</option><option>Kompuyter</option><option>Matematika</option><option>Cefr ga atyyarlov</option><option>Mentalarifmetika</option><option>Abutrent tayarlov barcha fanalrga</option><option>Maktabga tayyarov</option>
+                </select>
+            </div>
+            <div><label class="block text-sm font-medium mb-1.5">O'qituvchi</label><input id="m-teacher" type="text" class="w-full px-4 py-2.5 border rounded-lg"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-medium mb-1.5">To'lov holati</label>
+                <select id="m-tolov" onchange="toggleSumma()" class="w-full px-4 py-2.5 border rounded-lg">
+                    <option value="Naqd">Naqd pul</option>
+                    <option value="Karta">Plastik karta</option>
+                    <option value="To'lanmagan">To'lanmagan</option>
+                </select>
+            </div>
+            <div id="m-summa-group">
+                <label class="block text-sm font-medium mb-1.5">Summa (so'm)</label>
+                <input id="m-summa" type="number" min="0" value="450000" class="w-full px-4 py-2.5 border rounded-lg">
+            </div>
+        </div>
+    ` : `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div><label class="block text-sm font-medium mb-1.5">Ism *</label><input id="m-ism" type="text" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+            <div><label class="block text-sm font-medium mb-1.5">Familiya *</label><input id="m-fam" type="text" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+        </div>
+        <div><label class="block text-sm font-medium mb-1.5">Telefon *</label><input id="m-tel" type="tel" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+        <div>
+            <label class="block text-sm font-medium mb-1.5">Lavozim</label>
+            <select id="m-lavozim" class="w-full px-4 py-2.5 border rounded-lg">
+                <option>O'qituvchi</option>
+                <option>Administrator</option>
+                <option>Hisobchi</option>
+                <option>Yordamchi</option>
+                <option>Menejer</option>
+            </select>
+        </div>
+    `;
+
+    document.getElementById('modal-body').innerHTML = html;
+    toggleSumma();
+    document.getElementById('add-modal').classList.remove('hidden');
+}
+
+function editItem(type, id) {
+    currentType = type;
+    editId = id;
+    const item = type === 'student' ? students.find(s => s.id === id) : employees.find(e => e.id === id);
+    if (!item) return;
+
+    document.getElementById('modal-title').textContent = type === 'student' ? "O'quvchini tahrirlash" : "Xodimni tahrirlash";
+    document.getElementById('save-btn').textContent = "Yangilash";
+
+    let html = type === 'student' ? `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div><label class="block text-sm font-medium mb-1.5">Ism *</label><input id="m-ism" type="text" value="${item.ism}" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+            <div><label class="block text-sm font-medium mb-1.5">Familiya *</label><input id="m-fam" type="text" value="${item.familiya}" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+        </div>
+        <div><label class="block text-sm font-medium mb-1.5">Telefon *</label><input id="m-tel" type="tel" value="${item.tel}" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-medium mb-1.5">Kurs</label>
+                <select id="m-kurs" class="w-full px-4 py-2.5 border rounded-lg">
+                    ${['Matematika','Fizika','Ingliz tili','Kimyo','Rus tili'].map(k => `<option ${k===item.kurs?'selected':''}>${k}</option>`).join('')}
+                </select>
+            </div>
+            <div><label class="block text-sm font-medium mb-1.5">O'qituvchi</label><input id="m-teacher" type="text" value="${item.teacher||''}" class="w-full px-4 py-2.5 border rounded-lg"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+                <label class="block text-sm font-medium mb-1.5">To'lov holati</label>
+                <select id="m-tolov" onchange="toggleSumma()" class="w-full px-4 py-2.5 border rounded-lg">
+                    <option value="Naqd" ${item.tolov_turi==='Naqd'?'selected':''}>Naqd pul</option>
+                    <option value="Karta" ${item.tolov_turi==='Karta'?'selected':''}>Plastik karta</option>
+                    <option value="To'lanmagan" ${item.tolov_turi==='To\'lanmagan'?'selected':''}>To'lanmagan</option>
+                </select>
+            </div>
+            <div id="m-summa-group" style="display:${item.tolov_turi==='To\'lanmagan'?'none':'block'}">
+                <label class="block text-sm font-medium mb-1.5">Summa (so'm)</label>
+                <input id="m-summa" type="number" min="0" value="${item.summa||0}" class="w-full px-4 py-2.5 border rounded-lg">
+            </div>
+        </div>
+    ` : `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div><label class="block text-sm font-medium mb-1.5">Ism *</label><input id="m-ism" type="text" value="${item.ism}" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+            <div><label class="block text-sm font-medium mb-1.5">Familiya *</label><input id="m-fam" type="text" value="${item.familiya}" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+        </div>
+        <div><label class="block text-sm font-medium mb-1.5">Telefon *</label><input id="m-tel" type="tel" value="${item.tel}" class="w-full px-4 py-2.5 border rounded-lg" required></div>
+        <div>
+            <label class="block text-sm font-medium mb-1.5">Lavozim</label>
+            <select id="m-lavozim" class="w-full px-4 py-2.5 border rounded-lg">
+                ${['O\'qituvchi','Administrator','Hisobchi','Yordamchi','Menejer'].map(l => `<option ${l===item.lavozim?'selected':''}>${l}</option>`).join('')}
+            </select>
+        </div>
+    `;
+
+    document.getElementById('modal-body').innerHTML = html;
+    document.getElementById('add-modal').classList.remove('hidden');
+}
+
+function closeModal() {
+    document.getElementById('add-modal').classList.add('hidden');
+}
+
+function toggleSumma() {
+    const el = document.getElementById('m-tolov');
+    const group = document.getElementById('m-summa-group');
+    if (el && group) group.style.display = el.value === 'To\'lanmagan' ? 'none' : 'block';
+}
+
+function saveItem() {
+    const ism = document.getElementById('m-ism')?.value.trim();
+    const fam = document.getElementById('m-fam')?.value.trim();
+    const tel = document.getElementById('m-tel')?.value.trim();
+
+    if (!ism || !fam || !tel) {
+        alert("Ism, familiya va telefon majburiy!");
+        return;
+    }
+
+    if (currentType === 'student') {
+        const kurs    = document.getElementById('m-kurs')?.value;
+        const teacher = document.getElementById('m-teacher')?.value.trim();
+        const tolov   = document.getElementById('m-tolov')?.value;
+        const summa   = tolov === 'To\'lanmagan' ? 0 : Number(document.getElementById('m-summa')?.value) || 0;
+
+        const oldItem = editId !== null ? students.find(s => s.id === editId) : null;
+
+        const data = { ism, familiya: fam, tel, kurs, teacher, tolov_turi: tolov, summa };
+
+        let message = '';
+
+        if (editId !== null) {
+            // Tahrir
+            const idx = students.findIndex(s => s.id === editId);
+            if (idx !== -1) {
+                const prevTol = oldItem.tolov_turi;
+                const prevSum = oldItem.summa || 0;
+
+                students[idx] = { ...students[idx], ...data };
+
+                if (prevTol !== tolov || prevSum !== summa) {
+                    message = 
+                        `💳 O'quvchi to'lovi o'zgartirildi!\n\n` +
+                        `Ism: <b>${ism} ${fam}</b>\n` +
+                        `Telefon: ${tel}\n` +
+                        `Oldingi holat: ${prevTol} (${prevSum.toLocaleString('uz-UZ')} so'm)\n` +
+                        `Yangi holat: <b>${tolov} (${summa.toLocaleString('uz-UZ')} so'm)</b>\n` +
+                        `Vaqt: ${new Date().toLocaleString('uz-UZ')}`;
+                } else {
+                    message = 
+                        `✏️ O'quvchi ma'lumotlari tahrirlandi\n\n` +
+                        `Ism: <b>${ism} ${fam}</b>\n` +
+                        `Telefon: ${tel}\n` +
+                        `Kurs: ${kurs}\n` +
+                        `O'qituvchi: ${teacher || '—'}\n` +
+                        `Vaqt: ${new Date().toLocaleString('uz-UZ')}`;
+                }
+            }
+        } else {
+            // Yangi qo'shish
+            const newId = students.length ? Math.max(...students.map(s => s.id)) + 1 : 1;
+            students.push({ id: newId, ...data });
+
+            message = 
+                `🆕 Yangi o'quvchi qo'shildi!\n\n` +
+                `Ism: <b>${ism} ${fam}</b>\n` +
+                `Telefon: ${tel}\n` +
+                `Kurs: ${kurs}\n` +
+                `O'qituvchi: ${teacher || '—'}\n` +
+                `To'lov: <b>${tolov} (${summa.toLocaleString('uz-UZ')} so'm)</b>\n` +
+                `Vaqt: ${new Date().toLocaleString('uz-UZ')}`;
+        }
+
+        if (message) sendTelegramMessage(message);
+        renderStudents();
+    } else {
+        // Xodimlar (oldingidek)
+        const lavozim = document.getElementById('m-lavozim')?.value;
+        const data = { ism, familiya: fam, tel, lavozim };
+
+        const actionText = editId !== null ? 'tahrirlandi' : 'qoshildi';
+        const message = 
+            `👤 Xodim ${actionText}!\n\n` +
+            `Ism: <b>${ism} ${fam}</b>\n` +
+            `Telefon: ${tel}\n` +
+            `Lavozim: ${lavozim}\n` +
+            `Vaqt: ${new Date().toLocaleString('uz-UZ')}`;
+
+        sendTelegramMessage(message);
+
+        if (editId !== null) {
+            const idx = employees.findIndex(e => e.id === editId);
+            if (idx !== -1) employees[idx] = { ...employees[idx], ...data };
+        } else {
+            const newId = employees.length ? Math.max(...employees.map(e => e.id)) + 1 : 1;
+            employees.push({ id: newId, ...data });
+        }
+        renderEmployees();
+    }
+
+    closeModal();
+}
+
+function deleteItem(type, id) {
+    if (!confirm("O'chirishni tasdiqlaysizmi?")) return;
+
+    if (type === 'employee') {
+        const emp = employees.find(e => e.id === id);
+        if (emp) {
+            const message = 
+                `🗑️ Xodim o'chirildi!\n\n` +
+                `Ism: <b>${emp.ism} ${emp.familiya}</b>\n` +
+                `Telefon: ${emp.tel}\n` +
+                `Lavozim: ${emp.lavozim}\n` +
+                `Vaqt: ${new Date().toLocaleString('uz-UZ')}`;
+
+            sendTelegramMessage(message);
+        }
+        employees = employees.filter(e => e.id !== id);
+        renderEmployees();
+    } else if (type === 'student') {
+        const stu = students.find(s => s.id === id);
+        if (stu) {
+            const message = 
+                `🗑️ O'quvchi o'chirildi!\n\n` +
+                `Ism: <b>${stu.ism} ${stu.familiya}</b>\n` +
+                `Telefon: ${stu.tel}\n` +
+                `Kurs: ${stu.kurs}\n` +
+                `To'lov: ${stu.tolov_turi} (${(stu.summa||0).toLocaleString('uz-UZ')} so'm)\n` +
+                `Vaqt: ${new Date().toLocaleString('uz-UZ')}`;
+
+            sendTelegramMessage(message);
+        }
+        students = students.filter(s => s.id !== id);
+        renderStudents();
+    }
+}
+
+// =============================================
+// NAVIGATION & MOBILE
+// =============================================
+function showSection(section) {
+    document.getElementById('students-section').classList.toggle('hidden', section !== 'students');
+    document.getElementById('employees-section').classList.toggle('hidden', section !== 'employees');
+
+    document.getElementById('menu-students').classList.toggle('bg-slate-800', section === 'students');
+    document.getElementById('menu-employees').classList.toggle('bg-slate-800', section === 'employees');
+
+    document.getElementById('page-title').textContent = section === 'students' ? "O'quvchilar bo'limi" : "Xodimlar bo'limi";
+
+    currentType = section;
+    document.getElementById('search-input').value = '';
+    filterTable();
+}
+
+function toggleSidebar() {
+    document.getElementById('sidebar').classList.toggle('open');
+}
+
+// INIT
+window.onload = () => {};
+</script>
+</body>
+</html>
